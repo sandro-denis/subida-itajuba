@@ -176,6 +176,9 @@ function desenhar(d){
   antes = new Map(d.ranking.map(j => [j.chave, j.pontos]));
 }
 
+// o plano gratuito do Render dorme sem acessos: com o telão aberto, mantém o servidor acordado
+setInterval(() => fetch("/api/info", { cache: "no-store" }).catch(() => {}), 4 * 60 * 1000);
+
 const es = new EventSource("/api/eventos");
 es.onopen = () => { $("status").className = "vivo"; $("status").lastChild.textContent = "ao vivo"; };
 es.onmessage = e => desenhar(JSON.parse(e.data));
