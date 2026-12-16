@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#E4EAE3">
+<title>Subida Itajubá</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--nevoa:#E4EAE3;--papel:#F6F8F4;--mata:#1E3A2B;--tinta:#14201A;--sol:#F2B705;--rio:#2F6E8C;--pedra:#8A8F86;--erro:#B3261E}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--nevoa);color:var(--tinta);font:400 17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:18px 18px 40px}
+h1,h2,.display{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rio);outline-offset:2px}
+.hidden{display:none!important}
+
+/* perfil da serra: mostra o progresso da subida */
+.serra{display:block;width:100%;height:auto;margin:4px 0 14px}
+.serra .fundo{fill:#CBD5CA}
+.serra .feito{fill:var(--mata)}
+.serra .trilha{fill:none;stroke:var(--tinta);stroke-width:1.5;stroke-dasharray:3 4;opacity:.45}
+.serra circle{fill:var(--sol);stroke:var(--tinta);stroke-width:2;transition:cx .6s ease,cy .6s ease}
+
+/* entrada */
+.capa h1{font-size:2.9rem;line-height:.95;margin:8px 0 12px}
+.capa p{margin:0 0 22px;max-width:34ch}
+.campo{margin-bottom:16px}
+.campo label{display:block;font-weight:700;margin-bottom:6px}
+.campo input,.campo select{width:100%;padding:14px;border:2px solid var(--tinta);border-radius:6px;background:var(--papel);font-size:1.05rem;appearance:none}
+.campo select{background-image:linear-gradient(45deg,transparent 50%,var(--tinta) 50%),linear-gradient(135deg,var(--tinta) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.acao{width:100%;padding:16px;border:2px solid var(--tinta);border-radius:6px;background:var(--sol);font-weight:700;font-size:1.1rem;cursor:pointer;box-shadow:0 4px 0 var(--tinta);transition:transform .08s,box-shadow .08s}
+.acao:active{transform:translateY(4px);box-shadow:0 0 0 var(--tinta)}
+.acao.leve{background:transparent;box-shadow:none;margin-top:10px}
+.erro{color:var(--erro);font-weight:700;min-height:1.4em;margin-top:10px}
+
+/* jogo */
+.placar{display:flex;justify-content:space-between;align-items:baseline}
+.placar .n{font-family:"Bricolage Grotesque";font-weight:800;font-size:1.3rem}
+.placar .pts{font-family:"Bricolage Grotesque";font-weight:800;font-size:1.6rem}
+.placar small{color:var(--pedra);font-weight:700;margin-left:4px;font-size:.85rem}
+.tempo{height:6px;background:#CBD5CA;border-radius:3px;margin:10px 0 22px;overflow:hidden}
+.tempo div{height:100%;background:var(--tinta);transition:width .1s linear}
+.tempo.pouco div{background:var(--erro)}
+.tema{color:var(--rio);font-weight:700;margin-bottom:4px}
+.pergunta{font-family:"Bricolage Grotesque";font-weight:800;font-size:1.55rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 20px}
+.opcoes{display:grid;gap:10px}
+.op{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 14px;min-height:62px;border:2px solid var(--tinta);border-radius:6px;background:var(--papel);cursor:pointer;font-size:1.05rem;transition:background .15s,transform .08s}
+.op:active{transform:scale(.98)}
+.op kbd{flex:none;width:34px;height:34px;display:grid;place-items:center;border:2px solid var(--tinta);border-radius:5px;box-shadow:0 3px 0 var(--tinta);font:800 1rem "Bricolage Grotesque";background:var(--nevoa)}
+.op:disabled{cursor:default;opacity:.45}
+.op.certa{opacity:1;background:var(--mata);color:var(--papel)}
+.op.certa kbd{background:var(--sol);color:var(--tinta)}
+.op.errada{opacity:1;background:var(--papel);border-color:var(--erro);text-decoration:line-through;text-decoration-thickness:2px}
+.retorno{margin-top:18px;font-family:"Bricolage Grotesque";font-weight:800;font-size:1.35rem;min-height:1.6em}
+.retorno.ok{color:var(--mata)}.retorno.nao{color:var(--erro)}
+
+/* fim */
+.fim{text-align:left}
+.fim .lugar{font-family:"Bricolage Grotesque";font-weight:800;font-size:8.5rem;line-height:.85;letter-spacing:-.05em;margin:6px 0 4px}
+.fim .lugar sup{font-size:.35em;vertical-align:top;position:relative;top:.35em}
+.fim .resumo{font-size:1.15rem;margin:10px 0 4px}
+.fim .nota{color:var(--pedra);margin:0 0 22px}
+.lista{border-top:2px solid var(--tinta);margin:0 0 24px;padding:0;list-style:none}
+.lista li{display:grid;grid-template-columns:2.2em 1fr auto;padding:9px 2px;border-bottom:1px solid #b9c3b8}
+.lista li b{font-family:"Bricolage Grotesque"}
+.lista li.eu{background:var(--sol);padding-left:8px;padding-right:8px;margin:0 -8px}
+.lista caption,.lista .tit{font-weight:700;padding:10px 0 6px;border:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg class="serra" viewBox="0 0 400 70" aria-hidden="true">
+    <defs><clipPath id="corte"><rect id="corteRet" x="0" y="0" width="0" height="70"/></clipPath></defs>
+    <path class="fundo" id="perfil" d=""/>
+    <path class="feito" id="perfilFeito" d="" clip-path="url(#corte)"/>
+    <path class="trilha" id="trilha" d=""/>
+    <circle id="marca" r="6" cx="8" cy="60"/>
+  </svg>
+
+  <section id="telaEntrar" class="capa">
+    <h1>Suba a serra respondendo</h1>
+    <p id="regras">Perguntas sobre peças de computador, Itajubá e segurança digital. Responder rápido rende mais pontos.</p>
+    <div class="campo"><label for="nome">Seu nome</label><input id="nome" maxlength="30" autocomplete="name" placeholder="Como quer aparecer no telão"></div>
+    <div class="campo"><label for="curso">Seu curso</label>
+      <select id="curso">
+        <option value="">Escolha o curso</option>
+        <option>Técnico em Enfermagem</option>
+        <option>Técnico em Informática</option>
+        <option>Técnico em Segurança do Trabalho</option>
+        <option>Técnico em Administração</option>
+        <option>Outro curso técnico</option>
+        <option>Visitante</option>
+      </select></div>
+    <button class="acao" id="btnEntrar">Começar a subida</button>
+    <div class="erro" id="erro" role="alert"></div>
+  </section>
+
+  <section id="telaJogo" class="hidden">
+    <div class="placar"><span class="n" id="contador"></span><span class="pts"><span id="placar">0</span><small>pts</small></span></div>
+    <div class="tempo" id="tempo"><div id="barra"></div></div>
+    <div class="tema" id="tema"></div>
+    <h2 class="pergunta" id="pergunta"></h2>
+    <div class="opcoes" id="opcoes"></div>
+    <div class="retorno" id="feedback" aria-live="polite"></div>
+  </section>
+
+  <section id="telaFim" class="fim hidden">
+    <div>Você está em</div>
+    <div class="lugar" id="posicao"></div>
+    <div class="resumo" id="resumo"></div>
+    <p class="nota" id="recorde"></p>
+    <ol class="lista" id="mini"></ol>
+    <button class="acao" id="btnDeNovo">Jogar de novo</button>
+    <button class="acao leve" id="btnTrocar">Trocar de jogador</button>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const telas = ["telaEntrar","telaJogo","telaFim"];
+const mostrar = t => telas.forEach(x => $(x).classList.toggle("hidden", x !== t));
+const guardar = (k,v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+const ler = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(rota, dados){
+  const r = await fetch(rota, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(dados||{})});
+  const j = await r.json(); if(!r.ok) throw new Error(j.erro || "Erro"); return j;
+}
+
+// ---- perfil da serra (mesmo desenho do telão) ----
+const PICOS = [[0,62],[30,55],[60,58],[95,40],[120,46],[150,30],[175,38],[210,22],[235,30],[265,14],[290,24],[320,10],[345,18],[372,6],[400,12]];
+const linha = PICOS.map((p,i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" ");
+$("perfil").setAttribute("d", linha + " L400 70 L0 70Z");
+$("perfilFeito").setAttribute("d", linha + " L400 70 L0 70Z");
+$("trilha").setAttribute("d", linha);
+function alturaEm(x){ for(let i=1;i<PICOS.length;i++){ const [x0,y0]=PICOS[i-1],[x1,y1]=PICOS[i]; if(x<=x1) return y0+(y1-y0)*(x-x0)/(x1-x0); } return PICOS.at(-1)[1]; }
+function subir(fracao){
+  const x = 8 + fracao * 384;
+  $("corteRet").setAttribute("width", x);
+  $("marca").setAttribute("cx", x); $("marca").setAttribute("cy", alturaEm(x) - 2);
+}
+
+let jogoId = null, timer = null, respondeu = false, minhaChave = "";
+$("nome").value = ler("nome") || ""; $("curso").value = ler("curso") || "";
+fetch("/api/info").then(r => r.json()).then(i => $("regras").textContent =
+  `São ${i.total} perguntas sobre peças de computador, Itajubá e segurança digital, com ${i.tempo} segundos para cada uma. Responder rápido rende mais pontos.`);
+
+async function entrar(){
+  const nome = $("nome").value.trim(), curso = $("curso").value;
+  if(!nome){ $("erro").textContent = "Digite seu nome para aparecer no ranking."; return $("nome").focus(); }
+  if(!curso){ $("erro").textContent = "Escolha seu curso."; return $("curso").focus(); }
+  $("erro").textContent = "";
+  guardar("nome", nome); guardar("curso", curso);
+  minhaChave = nome.toLowerCase()+"|"+curso.toLowerCase();
+  try { const r = await api("/api/entrar", {nome, curso}); jogoId = r.id; guardar("jogo", jogoId); subir(0); mostrar("telaJogo"); carregar(); }
+  catch(e){ $("erro").textContent = "Sem conexão com o servidor. Confira se está no Wi-Fi do evento."; }
+}
+
+async function carregar(){
+  let q;
+  try { q = await api("/api/pergunta", {id: jogoId}); }
+  catch { guardar("jogo", null); subir(0); mostrar("telaEntrar"); return; }
+  respondeu = false;
+  subir((q.numero - 1) / q.total);
+  $("contador").textContent = `${q.numero} de ${q.total}`;
+  $("placar").textContent = q.pontos;
+  $("tema").textContent = q.tema; $("pergunta").textContent = q.pergunta;
+  $("feedback").textContent = ""; $("feedback").className = "retorno";
+  $("opcoes").innerHTML = q.opcoes.map((o,i) => `<button class="op" data-i="${i}"><kbd>${"ABCD"[i]}</kbd><span>${esc(o)}</span></button>`).join("");
+  [...$("opcoes").children].forEach(b => b.onclick = () => responder(+b.dataset.i));
+  const fimEm = performance.now() + q.restante * 1000;
+  clearInterval(timer);
+  timer = setInterval(() => {
+    const falta = (fimEm - performance.now()) / 1000;
+    $("barra").style.width = Math.max(0, falta / q.tempo * 100) + "%";
+    $("tempo").classList.toggle("pouco", falta < 5);
+    if(falta <= 0) responder(-1);
+  }, 100);
+}
+
+async function responder(i){
+  if(respondeu) return; respondeu = true; clearInterval(timer);
+  const botoes = [...$("opcoes").children];
+  botoes.forEach(b => b.disabled = true);
+  let r;
+  try { r = await api("/api/responder", {id: jogoId, resposta: i}); }
+  catch { respondeu = false; return carregar(); }
+  botoes[r.certa]?.classList.add("certa");
+  if(i >= 0 && !r.correta) botoes[i].classList.add("errada");
+  $("feedback").className = "retorno " + (r.correta ? "ok" : "nao");
+  $("feedback").textContent = r.correta ? `Certa. Mais ${r.ganho} pontos.` : (i < 0 ? "O tempo acabou." : "Não era essa.");
+  $("placar").textContent = r.pontos;
+  if(navigator.vibrate) navigator.vibrate(r.correta ? 40 : [60,40,60]);
+  setTimeout(() => r.fim ? fim(r) : carregar(), 1700);
+}
+
+function fim(r){
+  guardar("jogo", null); subir(1);
+  $("posicao").innerHTML = `${r.posicao}<sup>º</sup>`;
+  $("resumo").textContent = `${r.pontos} pontos e ${r.acertos} acertos nesta partida, entre ${r.totalJogadores} jogadores.`;
+  $("recorde").textContent = r.recorde ? "É o seu melhor resultado até agora. É ele que vale no ranking." : `Seu melhor resultado continua sendo ${r.melhor} pontos.`;
+  mostrar("telaFim");
+}
+
+new EventSource("/api/eventos").onmessage = e => {
+  const d = JSON.parse(e.data);
+  $("mini").innerHTML = `<li class="tit" style="display:block">Primeiros colocados agora</li>` + d.ranking.slice(0,5).map((j,k) =>
+    `<li class="${j.chave===minhaChave?"eu":""}"><b>${k+1}</b><span>${esc(j.nome)}</span><b>${j.pontos}</b></li>`).join("");
+};
+
+$("btnEntrar").onclick = entrar;
+$("btnDeNovo").onclick = entrar;
+$("btnTrocar").onclick = () => { $("nome").value = ""; $("curso").value = ""; subir(0); mostrar("telaEntrar"); };
+subir(0);
+if(ler("jogo")){ jogoId = ler("jogo"); minhaChave = ((ler("nome")||"").toLowerCase()+"|"+(ler("curso")||"").toLowerCase()); mostrar("telaJogo"); carregar(); }
+</script>
+</body>
+</html>
